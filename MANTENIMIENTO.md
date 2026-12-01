@@ -156,3 +156,13 @@ Sale de una revisión de seguridad de todo el proyecto (2026-11-10). El detalle 
 **Corrección a lo anotado en octubre:** se dijo que Dependabot abriría PR cada semana. No ocurre: GitHub no activa
 Dependabot en forks. `.github/dependabot.yml` queda listo por si se activa en los ajustes del repo; mientras
 tanto, quien vigila es la corrida semanal.
+
+## 2026-12-01 · Ronda 5: mantenimiento (va en la imagen `v2.7-adbeels.6`)
+
+- CI con **Node 24.22.3** (versión de seguridad del 2026-11-10), igual que la imagen. Node solo compila la consola:
+  no llega al navegador ni corre en el servidor.
+- **La revisión semanal ya no se pausa sola.** GitHub apaga las corridas programadas de un repo público tras 60 días
+  sin actividad, y no vuelven solas. El job `mantener-activa` (solo en la corrida programada y a mano) vuelve a
+  habilitar el workflow con la API de GitHub, lo que reinicia ese plazo. Es la técnica habitual, pero GitHub no la
+  documenta: si un día el workflow aparece `disabled_inactivity`, reactivarlo con `gh workflow enable revisar.yml`.
+- Sin cambios en el código de la consola. `npm audit`: 0.
