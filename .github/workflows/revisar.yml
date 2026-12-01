@@ -20,7 +20,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.2'
+          node-version: '24.22.3'
       - run: npm ci --ignore-scripts --no-fund
       - run: npm audit
       - run: npm run build
+
+  mantener-activa:
+    # GitHub pausa las corridas programadas de un repo público tras 60 días sin actividad, y no vuelven solas.
+    # Volver a habilitar este workflow en cada corrida semanal reinicia ese plazo. Es la técnica habitual
+    # (p. ej. keepalive-workflow), pero GitHub no la documenta: si un día falla, reactivar a mano. Ver MANTENIMIENTO.md.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Habilitar de nuevo este workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh api -X PUT "repos/$REPO/actions/workflows/revisar.yml/enable"
